@@ -384,7 +384,7 @@ function cerrarDetalle() {
   const capa = capaActiva;
   capaActiva = null;
   if (capa) capa.closePopup();
-  mostrarBloqueDetalle('detalle-bloque-volcan', 'Nivel de alerta:');
+  mostrarBloqueDetalle('detalle-bloque-volcan', 'Estado de alerta:');
 }
 
 document.getElementById('detalle-cerrar').onclick = () => cerrarDetalle();
@@ -395,7 +395,7 @@ document.getElementById('detalle-cerrar').onclick = () => cerrarDetalle();
 // ================================
 function abrirDetalle(p, layer) {
   capaActiva = layer;
-  mostrarBloqueDetalle('detalle-bloque-volcan', 'Nivel de alerta:');
+  mostrarBloqueDetalle('detalle-bloque-volcan', 'Estado de alerta:');
 
   document.getElementById('detalle-nombre').textContent = p.nombre;
   document.getElementById('detalle-alerta-valor').textContent = p.alerta;
@@ -556,7 +556,7 @@ fetch('data/volcanes.geojson')
             <h3>${p.nombre}</h3>
             <p><strong>Ubicación:</strong> ${p.ubicacion}</p>
             <p><strong>Altura:</strong> ${p.altura}</p>
-            <p><strong>Nivel de alerta:</strong> ${p.alerta}</p>
+            <p><strong>Estado de alerta:</strong> ${p.alerta}</p>
           </div>
         `);
         layer.on('popupclose', () => cerrarDetalle());

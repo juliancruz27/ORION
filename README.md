@@ -17,7 +17,7 @@ ORION integra en un solo visor interactivo información sobre las principales am
 
 | Módulo | Descripción | Fuente |
 |--------|-------------|--------|
-|  **Volcánico** | 12 volcanes activos con nivel de alerta, radio de influencia, historia eruptiva y observatorio de monitoreo | SGC |
+|  **Volcánico** | 12 volcanes activos con Estado de alerta, radio de influencia, historia eruptiva y observatorio de monitoreo | SGC |
 |  **Sísmico** | Sismos históricos, zonas de amenaza sísmica y fallas geológicas principales | SGC |
 |  **Movimientos en masa** | Eventos históricos de deslizamientos y avenidas torrenciales | UNGRD |
 |  **Inundaciones** | Cuencas principales y áreas susceptibles a inundación | IDEAM |

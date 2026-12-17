@@ -40,6 +40,7 @@
         <h1>ORION</h1>
         <p>Observatorio Colombiano de Riesgos y Amenazas Naturales</p>
       </div>
+      <button id="btn-panel" class="btn-panel" type="button" aria-expanded="false" aria-controls="panel">☰ Capas</button>
     </header>
 
     <!-- Contenedor principal -->
@@ -69,7 +70,7 @@
               <option value="Inundaciones">Inundaciones</option>
             </select>
 
-            <label for="filtro-alerta">Nivel de alerta</label>
+            <label for="filtro-alerta">Estado de alerta</label>
             <select id="filtro-alerta">
               <option value="">Todos los niveles</option>
               <option value="Rojo">Rojo</option>
@@ -77,7 +78,7 @@
               <option value="Amarillo">Amarillo</option>
               <option value="Verde">Verde</option>
             </select>
-            <p class="ayuda-filtro">El nivel de alerta está disponible para volcanes.</p>
+            <p class="ayuda-filtro">El Estado de alerta está disponible para volcanes.</p>
 
             <label for="filtro-ubicacion">Ubicación</label>
             <input id="filtro-ubicacion" type="search" placeholder="Municipio o departamento" autocomplete="off">
@@ -335,6 +336,9 @@
     </div>
 
   </div>
+
+  <!-- Fondo oscuro detrás del cajón de capas (solo celular) -->
+  <div id="panel-fondo"></div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="js/app.js"></script>
