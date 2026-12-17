@@ -536,7 +536,17 @@ const capasVolcanes = {};
 fetch('data/volcanes.geojson')
   .then(r => r.json())
   .then(datos => {
-
+    // Normaliza el texto del estado de alerta (el SGC escribe "Amarilla", "Roja")
+    const NORMALIZAR_ALERTA = {
+      amarilla: 'Amarillo', amarillo: 'Amarillo',
+      naranja: 'Naranja',
+      verde: 'Verde',
+      roja: 'Rojo', rojo: 'Rojo'
+    };
+    datos.features.forEach(f => {
+      const original = String(f.properties.alerta ?? '').trim().toLowerCase();
+      f.properties.alerta = NORMALIZAR_ALERTA[original] || String(f.properties.alerta ?? 'Sin dato');
+    });
     L.geoJSON(datos, {
       pointToLayer: (feature, latlng) => {
         const color = colorAlerta(feature.properties.alerta);
@@ -946,31 +956,4 @@ fetch('data/inundaciones.geojson')
     });
 
   }); 
-  // ================================
-// MENÚ DE CAPAS EN CELULAR
-// ================================
-const panelLateral = document.getElementById('panel');
-const botonPanel = document.getElementById('btn-panel');
-const fondoPanel = document.getElementById('panel-fondo');
-const pantallaChica = window.matchMedia('(max-width: 768px)');
-
-function alternarPanelLateral(abrir) {
-  panelLateral.classList.toggle('panel-abierto', abrir);
-  fondoPanel.classList.toggle('visible', abrir);
-  botonPanel.setAttribute('aria-expanded', String(abrir));
-}
-
-botonPanel.addEventListener('click', () => {
-  alternarPanelLateral(!panelLateral.classList.contains('panel-abierto'));
-});
-
-fondoPanel.addEventListener('click', () => alternarPanelLateral(false));
-
-// Al elegir un evento de la lista o de la búsqueda, se cierra el cajón para ver el mapa
-panelLateral.addEventListener('click', e => {
-  if (pantallaChica.matches && e.target.closest('.lista-elementos li, .resultado-busqueda')) {
-    alternarPanelLateral(false);
-  }
-});
-
-pantallaChica.addEventListener('change', () => alternarPanelLateral(false));
+  
