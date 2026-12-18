@@ -6,7 +6,7 @@
 
 **Versión 1.0 · diciembre de 2026**
 
-[Ver la plataforma en línea](https://juliancruz27.github.io/orion/)
+[Ver la plataforma en línea](https://juliancruz27.github.io/ORION/)
 
 ![Vista general de ORION](preview.png)
 
