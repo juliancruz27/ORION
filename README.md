@@ -1,107 +1,107 @@
-# 🌋 ORION
-### Observatorio Colombiano de Riesgos y Amenazas Naturales
+# ORION
 
-> *"Comprendiendo los riesgos del territorio colombiano"*
+**Observatorio Colombiano de Riesgos y Amenazas Naturales**
 
-ORION es una plataforma web geográfica educativa e informativa para la visualización y consulta de amenazas naturales en Colombia, desarrollada con tecnologías SIG Web de código abierto.
+*"Comprendiendo los riesgos del territorio colombiano"*
 
----
+**Versión 1.0 · diciembre de 2026**
 
-##  Vista general
+[Ver la plataforma en línea](https://juliancruz27.github.io/orion/)
 
-![ORION](https://raw.githubusercontent.com/juliancruz27/orion/main/preview.png)
+![Vista general de ORION](preview.png)
 
-ORION integra en un solo visor interactivo información sobre las principales amenazas naturales del territorio colombiano, permitiendo a estudiantes, investigadores y ciudadanos comprender de manera integrada los riesgos presentes en el país.
+## Descripción
 
-##  Módulos temáticos
+ORION es un visor web geográfico, de carácter educativo e informativo, que reúne en un solo mapa interactivo las principales amenazas naturales de Colombia: volcánica, sísmica, movimientos en masa e inundaciones.
 
-| Módulo | Descripción | Fuente |
-|--------|-------------|--------|
-|  **Volcánico** | 12 volcanes activos con Estado de alerta, radio de influencia, historia eruptiva y observatorio de monitoreo | SGC |
-|  **Sísmico** | Sismos históricos, zonas de amenaza sísmica y fallas geológicas principales | SGC |
-|  **Movimientos en masa** | Eventos históricos de deslizamientos y avenidas torrenciales | UNGRD |
-|  **Inundaciones** | Cuencas principales y áreas susceptibles a inundación | IDEAM |
+La información sobre estas amenazas está repartida entre varias entidades, como el Servicio Geológico Colombiano (SGC), la Unidad Nacional para la Gestión del Riesgo de Desastres (UNGRD) y el IDEAM, lo que dificulta que estudiantes, investigadores y ciudadanos la consulten de manera integrada. ORION propone una consulta sencilla, sin instalación y sin servidores.
 
+No es un sistema de monitoreo en tiempo real ni una fuente oficial de alertas.
 
-##  Tecnologías utilizadas
+## Contenido
 
-- **HTML5 / CSS3 / JavaScript** — sin frameworks ni dependencias pesadas
-- **[Leaflet.js](https://leafletjs.com/)** — librería de mapas interactivos
-- **GeoJSON** — formato estándar para datos geoespaciales
-- **OpenStreetMap / CartoDB** — capas base del mapa
+| Módulo | Contenido | Entidad de referencia |
+|---|---|---|
+| Volcánico | 12 volcanes con estado de alerta, radio de influencia, historia eruptiva, amenazas asociadas y municipios en riesgo | SGC |
+| Sísmico | 7 sismos históricos, 3 zonas de amenaza sísmica y 4 sistemas de fallas geológicas | SGC |
+| Movimientos en masa | 5 eventos históricos de deslizamientos y avenidas torrenciales | UNGRD |
+| Inundaciones | 5 zonas y cuencas con inundaciones recurrentes | IDEAM |
 
----
+## Funciones
 
-##  Estructura del proyecto
+- Mapa interactivo con desplazamiento animado hacia cada evento.
+- Selector de mapa base: claro, oscuro, topográfico y satelital.
+- Activación y desactivación de capas por módulo y por subcapa.
+- Ficha de detalle por evento, con fotografía cuando está disponible.
+- Búsqueda por nombre o municipio y filtros por tipo de amenaza, estado de alerta y ubicación.
+- Leyenda del mapa y sección de fuentes de datos.
+- Adaptación a celular: el panel de capas funciona como menú desplegable y la ficha de detalle se abre como una hoja en la parte inferior.
+
+## Tecnologías
+
+- HTML, CSS y JavaScript, sin frameworks.
+- [Leaflet](https://leafletjs.com/) 1.9.4 para el mapa.
+- GeoJSON como formato de datos geoespaciales.
+- Mapas base de proveedores de teselas abiertos; las atribuciones aparecen en el propio mapa.
+
+No utiliza base de datos ni servidor propio, por lo que se publica como sitio estático en GitHub Pages.
+
+## Estructura del proyecto
 
 ```
 orion/
-├── index.html          # Página principal
+├── index.html
 ├── css/
-│   └── style.css       # Estilos de la plataforma
+│   └── style.css
 ├── js/
-│   └── app.js          # Lógica del visor cartográfico
-└── data/
-    ├── volcanes.geojson
-    ├── sismos.geojson
-    ├── zonas_sismicas.geojson
-    ├── fallas.geojson
-    ├── movimientos_masa.geojson
-    └── inundaciones.geojson
+│   ├── app.js
+│   └── menu-movil.js
+├── data/
+│   ├── volcanes.geojson
+│   ├── sismos.geojson
+│   ├── zonas_sismicas.geojson
+│   ├── fallas.geojson
+│   ├── movimientos_masa.geojson
+│   ├── inundaciones.geojson
+│   └── metadatos.json
+├── scripts/      (actualización de sismos, desactivada en esta versión)
+├── tests/        (pruebas del script anterior)
+└── .github/      (flujo de GitHub Actions, desactivado en esta versión)
 ```
 
-##  Cómo usar
+## Ejecutar en local
 
-1. Clona el repositorio:
+1. Clonar el repositorio:
+
 ```bash
 git clone https://github.com/juliancruz27/orion.git
 ```
 
-2. Abre `index.html` en tu navegador — no requiere servidor ni instalación adicional.
+2. Abrir la carpeta en Visual Studio Code y ejecutar `index.html` con la extensión **Live Server**.
 
-> También puedes usar la extensión **Live Server** de VS Code para desarrollo local.
+El proyecto carga los archivos GeoJSON mediante `fetch`, por lo que no funciona si se abre `index.html` con doble clic. Necesita servirse desde un servidor local.
 
-## Mapas base
+## Datos y limitaciones
 
-El visor permite alternar entre mapas claro (predeterminado), oscuro, topográfico
-y satelital desde el selector desplegable ubicado sobre la leyenda, en la esquina
-inferior derecha. Los mapas base de Esri seleccionados no requieren API key; cada
-proveedor conserva su atribución visible en el mapa.
+- Los datos se cargaron manualmente en archivos GeoJSON a partir de publicaciones del SGC, la UNGRD y el IDEAM. Es un conjunto reducido y con fines ilustrativos, no un inventario completo.
+- Los estados de alerta volcánica cambian con el tiempo y esta versión no los actualiza automáticamente. Para conocer el estado vigente se debe consultar al SGC.
+- Las zonas de amenaza sísmica, las fallas y las áreas de inundación están generalizadas y no corresponden a cartografía oficial a escala.
+- Los teléfonos de los observatorios son de referencia y deben confirmarse con el SGC.
+- Las fotografías provienen de Wikipedia y Wikimedia Commons y pertenecen a sus autores.
 
-## Actualización automática de sismos
+## Próximas versiones
 
-La acción de GitHub [Validar y actualizar sismos SGC](.github/workflows/actualizar-datos-sgc.yml)
-consulta semanalmente el servicio ArcGIS REST del SGC y también se puede ejecutar
-manualmente desde la pestaña **Actions**. Conserva los sismos históricos curados,
-incorpora los eventos recientes que superen las validaciones y registra la fecha
-de actualización en `data/metadatos.json`. Si la fuente falla, no contiene datos
-recientes, devuelve datos incompletos o excede el límite de consulta, la tarea no
-reemplaza los archivos existentes.
+- Verificación del estado de alerta de cada volcán contra los boletines más recientes del SGC.
+- Actualización semanal automática de sismos recientes desde el catálogo del SGC. El script y el flujo de GitHub Actions ya están en el repositorio, pero desactivados en esta versión.
+- Ficha de detalle para zonas sísmicas y fallas.
+- Ampliación del número de eventos con datos abiertos oficiales.
+- Integración como módulo de ORBIS.
 
-**Limitación actual:** el servicio consultado es un catálogo histórico y su evento
-más reciente disponible llega a 2020-12-30. Por tanto, la validación programada
-no publicará datos nuevos hasta que el servicio ofrezca eventos dentro de los
-últimos 30 días. No se debe interpretar este proceso como monitoreo en tiempo real.
+## Contexto académico
 
- ## Fuentes de datos
+Proyecto desarrollado en el marco de la formación en Geografía en la Universidad del Cauca. Está pensado como módulo de ORBIS, una plataforma de inteligencia territorial que se encuentra en desarrollo.
 
-- **[Servicio Geológico Colombiano (SGC)](https://www.sgc.gov.co)** — Volcanes, sismos y fallas geológicas
-- **[UNGRD](https://portal.gestiondelriesgo.gov.co)** — Movimientos en masa y gestión del riesgo
-- **[IDEAM](https://www.ideam.gov.co)** — Hidrología e inundaciones
+## Autor
 
----
-
-##  Contexto académico
-
-Proyecto desarrollado como parte de la formación en **Geografía** en la **Universidad del Cauca**. ORION está concebido como un módulo del sistema **ORBIS** — Plataforma Nacional de Inteligencia Territorial, actualmente en desarrollo.
-
----
-
- ##  Autor
-
-**Julian Cruz** — Estudiante de Geografía, Universidad del Cauca  
+Julian Cruz · Estudiante de Geografía, Universidad del Cauca  
 GitHub: [@juliancruz27](https://github.com/juliancruz27)
-
----
-
-*Plataforma educativa e informativa. No constituye un sistema de monitoreo en tiempo real ni una fuente oficial de alertas.*
