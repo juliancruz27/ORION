@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Validate and refresh recent earthquake records from the SGC ArcGIS service."""
+"""Valida y actualiza los sismos recientes desde el servicio ArcGIS del SGC.
+
+Conserva los eventos históricos escritos a mano en data/sismos.geojson y
+reemplaza solo los que están marcados con "actualizacion_automatica".
+"""
 
 from __future__ import annotations
 
@@ -22,6 +26,7 @@ SERVICE_URL = (
 )
 SOURCE_URL = SERVICE_URL.rsplit("/query", 1)[0]
 WINDOW_DAYS = 30
+MIN_MAGNITUDE = 4.0
 MAX_RECORDS = 1000
 COLOMBIA_TIME = ZoneInfo("America/Bogota")
 COLOMBIA_EXTENT = (-84.0, -5.0, -66.0, 15.0)
@@ -64,7 +69,12 @@ def get_latest_timestamp() -> int:
     if not features:
         raise SourceError("El catálogo del SGC no informó su fecha de evento más reciente.")
 
-    value = features[0].get("attributes", {}).get("MAX_TIMESTAMP")
+    # El servicio puede devolver el nombre del campo en mayúsculas o minúsculas
+    attributes = features[0].get("attributes", {})
+    value = next(
+        (item for key, item in attributes.items() if key.lower() == "max_timestamp"),
+        None,
+    )
     try:
         timestamp = int(value)
     except (TypeError, ValueError) as error:
@@ -78,6 +88,8 @@ def merge_geojson_features(data: dict, refreshed_features: list[dict]) -> None:
     if not isinstance(data.get("features"), list):
         raise SourceError("data/sismos.geojson no contiene una lista de eventos.")
 
+    # Los eventos históricos (escritos a mano) se conservan; solo se reemplazan
+    # los que vienen de la actualización automática.
     curated_features = [
         feature
         for feature in data["features"]
@@ -89,7 +101,10 @@ def merge_geojson_features(data: dict, refreshed_features: list[dict]) -> None:
 def fetch_recent_features(cutoff_ms: int, now_ms: int) -> list[dict]:
     payload = request_json(
         {
-            "where": f"ESP_FECHA_LONG >= {cutoff_ms}",
+            "where": (
+                f"ESP_FECHA_LONG >= {cutoff_ms} "
+                f"AND ESP_MAGNITUD >= {MIN_MAGNITUDE}"
+            ),
             "outFields": (
                 "OBJECTID,ESP_ID_EVENTO_TXT,ESP_FECHA_LONG,ESP_MAGNITUD,"
                 "ESP_PROFUNDIDAD,ESP_LATITUD,ESP_LONGITUD"
@@ -107,11 +122,8 @@ def fetch_recent_features(cutoff_ms: int, now_ms: int) -> list[dict]:
             f"El SGC devolvió {len(features)} registros o más; "
             "se cancela la actualización para evitar publicar datos incompletos."
         )
-    if not features:
-        raise SourceError(
-            "El SGC reporta datos recientes, pero no devolvió eventos para el período consultado."
-        )
 
+    valid_features = []
     for feature in features:
         attributes = feature.get("attributes", {})
         try:
@@ -123,6 +135,8 @@ def fetch_recent_features(cutoff_ms: int, now_ms: int) -> list[dict]:
         except (KeyError, TypeError, ValueError) as error:
             raise SourceError("El SGC devolvió un evento incompleto o inválido.") from error
 
+        if not attributes.get("ESP_ID_EVENTO_TXT") and attributes.get("OBJECTID") is None:
+            raise SourceError("El SGC devolvió un evento sin identificador.")
         if timestamp < cutoff_ms or timestamp > now_ms + 5 * 60 * 1000:
             raise SourceError("El SGC devolvió un evento fuera del período validado.")
         if not 0 <= magnitude <= 10:
@@ -131,7 +145,15 @@ def fetch_recent_features(cutoff_ms: int, now_ms: int) -> list[dict]:
         if not west <= longitude <= east or not south <= latitude <= north:
             raise SourceError("El SGC devolvió un punto fuera del área de cobertura de ORION.")
 
-    return features
+        # Por seguridad, se descarta cualquier evento bajo la magnitud mínima
+        if magnitude >= MIN_MAGNITUDE:
+            valid_features.append(feature)
+
+    # Del más reciente al más antiguo
+    valid_features.sort(
+        key=lambda item: int(item["attributes"]["ESP_FECHA_LONG"]), reverse=True
+    )
+    return valid_features
 
 
 def format_event_date(timestamp_ms: int) -> tuple[str, str]:
@@ -147,6 +169,13 @@ def format_event_date(timestamp_ms: int) -> tuple[str, str]:
         f"{event_time:%H:%M} (hora Colombia)"
     )
     return label, event_time.strftime("%Y%m%dT%H%M")
+
+
+def format_depth(value) -> str:
+    try:
+        return f"{float(value):g} km"
+    except (TypeError, ValueError):
+        return "No informada"
 
 
 def to_geojson_feature(feature: dict) -> dict:
@@ -170,9 +199,7 @@ def to_geojson_feature(feature: dict) -> dict:
             "fecha": date_label,
             "magnitud": magnitude,
             "ubicacion": f"Lat. {latitude:.3f}, lon. {longitude:.3f}",
-            "profundidad": f"{float(attributes['ESP_PROFUNDIDAD']):g} km"
-            if attributes.get("ESP_PROFUNDIDAD") is not None
-            else "No informada",
+            "profundidad": format_depth(attributes.get("ESP_PROFUNDIDAD")),
             "victimas": "No reportadas por el servicio consultado.",
             "descripcion": (
                 "Evento sísmico del catálogo del Servicio Geológico Colombiano. "
@@ -256,14 +283,27 @@ def main() -> int:
 
         write_json_atomic(DATA_PATH, data)
         write_json_atomic(METADATA_PATH, metadata)
-        write_summary(
-            f"Actualización exitosa: se publicaron {len(refreshed_features)} "
-            f"eventos recientes del SGC. Fecha más reciente del catálogo: "
-            f"{latest_date:%Y-%m-%d}. Fuente: {SOURCE_URL}"
-        )
+
+        if refreshed_features:
+            write_summary(
+                f"Actualización exitosa: se publicaron {len(refreshed_features)} "
+                f"sismos de magnitud {MIN_MAGNITUDE:g} o mayor de los últimos "
+                f"{WINDOW_DAYS} días. Fecha más reciente del catálogo: "
+                f"{latest_date:%Y-%m-%d}. Fuente: {SOURCE_URL}"
+            )
+        else:
+            write_summary(
+                f"El catálogo está al día, pero no hubo sismos de magnitud "
+                f"{MIN_MAGNITUDE:g} o mayor en los últimos {WINDOW_DAYS} días. "
+                "Se retiraron los eventos automáticos anteriores y se conservaron "
+                f"los históricos. Fuente: {SOURCE_URL}"
+            )
         return 0
     except SourceError as error:
         print(f"::error::{error}")
+        return 1
+    except Exception as error:  # Cualquier fallo inesperado también debe verse claro
+        print(f"::error::Error inesperado: {error}")
         return 1
 
 
